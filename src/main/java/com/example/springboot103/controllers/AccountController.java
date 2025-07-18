@@ -20,7 +20,7 @@ public class AccountController {
         return ResponseEntity.ok(account);
     }
 
-    @PostMapping("/accounts")
+    @PostMapping("/resister")
     public ResponseEntity<Boolean> createAccount(@RequestBody AccountRequest account) {
         return ResponseEntity.ok(accountService.createAccount(account));
     }

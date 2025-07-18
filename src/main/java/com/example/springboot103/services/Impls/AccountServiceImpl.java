@@ -7,6 +7,7 @@ import com.example.springboot103.repositories.AccountRepository;
 import com.example.springboot103.services.AccountService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.util.ObjectUtils;
 
@@ -16,6 +17,7 @@ import org.springframework.util.ObjectUtils;
 public class AccountServiceImpl implements AccountService {
     private final AccountRepository accountRepository;
     private final AccountMapper accountMapper;
+    private final PasswordEncoder passwordEncoder;
 
 
     @Override
@@ -28,7 +30,9 @@ public class AccountServiceImpl implements AccountService {
     @Override
     public boolean createAccount(AccountRequest account) {
         log.info("createAccount");
+        String encodePassword = passwordEncoder.encode(account.getPassword());
         var accountEntity = accountMapper.map(account);
+        account.setPassword(encodePassword);
         return !ObjectUtils.isEmpty(accountRepository.save(accountEntity));
     }
 }

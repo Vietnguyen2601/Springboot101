@@ -15,5 +15,8 @@ public class AccountRequest {
     @NotBlank
     private String password;
 
+    @NotBlank
+    private String email;
+
     private List<String> roles;
 }

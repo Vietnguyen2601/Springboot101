@@ -1,0 +1,82 @@
+openapi: 3.0.1
+info:
+  title: Demo API
+  description: A simple API to demonstrate OpenAPI specification.
+  version: 1.0.0
+
+servers:
+  - url: http://localhost:8080
+    description: Local server
+
+paths:
+  "/v1/register":
+    post:
+      summary: Register a new user
+      tags:
+        - Account
+      operationId: registerAccount
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AccountRequest'
+      responses:
+        '201':
+          description: User registered successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AccountResponse'
+
+components:
+  schemas:
+    Account:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+          example: 1
+          description: Unique identifier for the account
+        username:
+          type: string
+          example: johndoe
+          description: The username of the account
+        email:
+          type: string
+          example: johndoe@gmail.com
+
+    AccountRequest:
+      type: object
+      required:
+        - username
+        - password
+      properties:
+        username:
+          type: string
+          description: The username of the account
+        password:
+          type: string
+          description: The password for the account
+        roles:
+          type: array
+          items:
+            type: string
+          description: List of roles assigned to the account
+
+    AccountResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+          example: 1
+          description: Unique identifier for the account
+        username:
+          type: string
+          example: johndoe
+          description: The username of the account
+        email:
+          type: string
+          example: johndoe@gmail.com

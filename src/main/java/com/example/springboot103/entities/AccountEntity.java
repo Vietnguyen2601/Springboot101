@@ -26,9 +26,9 @@ public class AccountEntity {
 
     @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(
-            name = "account_role", // Name of the join table
-            joinColumns = @JoinColumn(name = "account_id"), // Foreign key column for AccountEntity
-            inverseJoinColumns = @JoinColumn(name = "role_name") // Foreign key column for RoleEntity
+            name = "account_role",
+            joinColumns = @JoinColumn(name = "account_id"),      // FK tới bảng account
+            inverseJoinColumns = @JoinColumn(name = "role_name") // FK tới bảng role
     )
     private Set<RoleEntity> roles = new HashSet<>();
 }

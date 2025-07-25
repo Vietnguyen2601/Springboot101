@@ -6,6 +6,7 @@ import com.example.springboot103.dtos.requests.AuthRequest;
 import com.example.springboot103.dtos.requests.RefreshTokenRequest;
 import com.example.springboot103.dtos.responses.AuthResponse;
 import com.example.springboot103.dtos.responses.RefreshTokenResponse;
+import com.example.springboot103.exceptions.AuthenServiceException;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -32,28 +33,44 @@ public class AuthController {
     private final JwtTokenProvider jwtTokenProvider;
 
     @PostMapping("/login")
-    public ResponseEntity<AuthResponse> login(@RequestBody AuthRequest request) {
+    public ResponseEntity<AuthResponse> login(@Valid @RequestBody AuthRequest request) {
         log.info("Xac thuc nguoi dung: {}", request.getUsername());
         Authentication authentication = authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(request.getUsername(), request.getPassword())
         );
 
-        log.info("Lay thong tin nguoi dung va role");
-        UserDetails userDetails = (UserDetails) authentication.getPrincipal();
-        List<String> roles = userDetails.getAuthorities().stream()
-                .map(GrantedAuthority::getAuthority)
-                .toList();
+        if (request.getUsername() == null || request.getUsername().trim().isEmpty()) {
+            throw new AuthenServiceException("A001", "Username cannot be null");
+        }
 
-        log.info("Tao JWT tu username va role");
-        String token = jwtTokenProvider.generateToken(userDetails.getUsername(), roles);
-        return ResponseEntity.ok(new AuthResponse(token));
+        if (request.getPassword() == null || request.getPassword().trim().isEmpty()) {
+            throw new AuthenServiceException("A002", "Password cannot be null");
+        }
+
+        try{
+            log.info("Lay thong tin nguoi dung va role");
+            UserDetails userDetails = (UserDetails) authentication.getPrincipal();
+            List<String> roles = userDetails.getAuthorities().stream()
+                    .map(GrantedAuthority::getAuthority)
+                    .toList();
+
+            log.info("Tao JWT tu username va role");
+            String token = jwtTokenProvider.generateToken(userDetails.getUsername(), roles);
+            return ResponseEntity.ok(new AuthResponse(token));
+        } catch (AuthenServiceException e) {
+            throw new AuthenServiceException("A003", e.getMessage());
+        }
     }
 
-    @PostMapping("/referesh")
+    @PostMapping("/refresh")
     public ResponseEntity<RefreshTokenResponse> refresh(@Valid @RequestBody RefreshTokenRequest request) {
         String oldToken = request.getToken();
+        if (oldToken == null || oldToken.trim().isEmpty()) {
+            throw new AuthenServiceException("A004", "Refresh token cannot be null or empty");
+        }
+
         if (!jwtTokenProvider.validateToken(oldToken)) {
-            return ResponseEntity.badRequest().build();
+            throw new AuthenServiceException("A005", "Invalid refresh token");
         }
 
         String username = jwtTokenProvider.getUsername(oldToken);

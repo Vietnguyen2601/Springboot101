@@ -7,13 +7,10 @@ import com.example.springboot103.exceptions.AccountServiceException;
 import com.example.springboot103.mappers.AccountMapper;
 import com.example.springboot103.repositories.AccountRepository;
 import com.example.springboot103.services.AccountService;
-import com.example.springboot103.services.RedisService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-
-import java.util.Objects;
 
 @Service
 @RequiredArgsConstructor
@@ -22,18 +19,12 @@ public class AccountServiceImpl implements AccountService {
     private final AccountRepository accountRepository;
     private final AccountMapper accountMapper;
     private final PasswordEncoder passwordEncoder;
-    private final RedisService redisService;
 
 
     @Override
 //    @Cacheable(key = "#id", value = "accounts") // accounts - key | accountresponse - value | luuw trữ trong cache
     public AccountResponse getAccountById(Long id) {
         log.info("getAccountById ahihihihi");
-        var accountEntity = redisService.getValue("account", AccountResponse.class);
-        if (Objects.nonNull(accountEntity)) {
-            log.info("Return account from cache...");
-            return accountEntity;
-        }
         log.info("Return account from cache...");
         var account = accountRepository.findById(id).orElseThrow(
                 () -> new AccountServiceException("C001", "Cannot find account with ID: " + id)
@@ -50,7 +41,6 @@ public class AccountServiceImpl implements AccountService {
         var account1 = accountRepository.save(accountEntity);
         var accountResponse = accountMapper.mapToAccountModal(account1);
         log.info("createAccount to cache");
-        redisService.setValue("account", accountResponse); // Lưu vào Redis cache
         return accountResponse;
     }
 
